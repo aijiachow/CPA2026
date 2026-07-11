@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 CPA 备考打卡 Dashboard</title>
+<style>
+  :root{
+    --deep-green:#366748;
+    --sage:#8CB194;
+    --yellow-green:#C8D45E;
+    --soft-green:#A8CC6E;
+    --rose:#B97D7B;
+    --bg:#F5F6F1;
+    --card:#FFFFFF;
+    --text:#2A2A2A;
+    --muted:#7A7A7A;
+    --border:#E3E5DC;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  header.top{
+    background:var(--deep-green);
+    color:#fff;
+    padding:20px 28px;
+  }
+  header.top h1{
+    margin:0 0 4px 0;
+    font-size:22px;
+    font-weight:700;
+  }
+  header.top .sub{
+    font-size:13px;
+    opacity:0.85;
+  }
+  .stats-row{
+    display:flex;
+    gap:14px;
+    padding:16px 28px;
+    flex-wrap:wrap;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+  }
+  .stat-card{
+    flex:1;
+    min-width:150px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 16px;
+  }
+  .stat-card .label{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:4px;
+  }
+  .stat-card .value{
+    font-size:22px;
+    font-weight:700;
+    color:var(--deep-green);
+  }
+  .stat-card .bar-outer{
+    margin-top:8px;
+    height:8px;
+    border-radius:5px;
+    background:#EEE;
+    overflow:hidden;
+  }
+  .stat-card .bar-inner{
+    height:100%;
+    background:var(--soft-green);
+    border-radius:5px;
+    transition:width .3s ease;
+  }
+  nav.tabs{
+    display:flex;
+    gap:0;
+    padding:0 28px;
+    background:#fff;
+    border-bottom:2px solid var(--border);
+  }
+  nav.tabs button{
+    border:none;
+    background:none;
+    padding:14px 20px;
+    font-size:14px;
+    font-weight:700;
+    color:var(--muted);
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+  }
+  nav.tabs button.active{
+    color:var(--deep-green);
+    border-bottom-color:var(--deep-green);
+  }
+  main{
+    padding:20px 28px 60px 28px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* subject sub nav */
+  .subject-nav{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .subject-nav button{
+    border:1px solid var(--sage);
+    background:#fff;
+    color:var(--deep-green);
+    padding:8px 18px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .subject-nav button.active{
+    background:var(--deep-green);
+    color:#fff;
+    border-color:var(--deep-green);
+  }
+
+  .chapter-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    margin-bottom:12px;
+    padding:14px 18px;
+  }
+  .chapter-card.done{
+    border-color:var(--soft-green);
+    background:#FAFCF6;
+  }
+  .chapter-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    cursor:pointer;
+  }
+  .chapter-no{
+    font-size:12px;
+    color:var(--muted);
+    min-width:56px;
+  }
+  .chapter-title{
+    font-size:15px;
+    font-weight:700;
+    flex:1;
+    min-width:160px;
+  }
+  .badge{
+    font-size:11px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:12px;
+    color:#fff;
+    white-space:nowrap;
+  }
+  .badge.importance-重点{background:var(--rose);}
+  .badge.importance-次重点{background:var(--yellow-green); color:#3a3a1a;}
+  .badge.importance-非重点{background:var(--soft-green); color:#20351f;}
+  .badge.score{background:var(--sage); color:#173322;}
+  .badge.hours{background:#EDEFE6; color:var(--deep-green); border:1px solid var(--sage);}
+
+  .chapter-progress{
+    font-size:12px;
+    color:var(--muted);
+    min-width:44px;
+    text-align:right;
+  }
+  .chapter-body{
+    display:none;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed var(--border);
+  }
+  .chapter-body.open{display:block;}
+  .checklist{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+  .checklist label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .checklist input[type=checkbox]{
+    width:17px;height:17px;
+    accent-color:var(--deep-green);
+    cursor:pointer;
+  }
+  .sections{
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.9;
+  }
+  .sections span{
+    display:inline-block;
+    background:#F0F2EA;
+    border-radius:6px;
+    padding:2px 8px;
+    margin:0 6px 6px 0;
+  }
+
+  /* daily plan */
+  .stage-group{
+    margin-bottom:22px;
+  }
+  .stage-title{
+    background:var(--deep-green);
+    color:#fff;
+    padding:8px 14px;
+    border-radius:8px 8px 0 0;
+    font-size:13px;
+    font-weight:700;
+  }
+  table.daily{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+    font-size:13px;
+  }
+  table.daily th{
+    background:var(--sage);
+    color:#12271a;
+    padding:8px 10px;
+    text-align:left;
+    font-weight:700;
+    border-bottom:1px solid var(--border);
+  }
+  table.daily td{
+    padding:8px 10px;
+    border-bottom:1px solid var(--border);
+    vertical-align:top;
+  }
+  table.daily tr.today{
+    outline:2px solid var(--rose);
+    outline-offset:-2px;
+  }
+  table.daily tr.past-incomplete td{
+    background:#FBF3F2;
+  }
+  .task-cell{
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+  }
+  .task-cell input[type=checkbox]{
+    margin-top:2px;
+    width:16px;height:16px;
+    accent-color:var(--deep-green);
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .task-cell.disabled{
+    color:#bbb;
+  }
+  .date-cell{white-space:nowrap; font-weight:700;}
+  .weekday-cell{white-space:nowrap; color:var(--muted); font-size:12px;}
+  .hours-cell{white-space:nowrap; text-align:center;}
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:24px;
+  }
+
+  .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  .sync-area{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .sync-status{font-size:12px;opacity:.9;}
+  .sync-status.ok{color:#C8D45E;}
+  .sync-status.err{color:#F0B9B7;}
+  .sync-btn{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;padding:6px 12px;border-radius:16px;font-size:12px;cursor:pointer;}
+  .modal-mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px;}
+  .modal-mask.open{display:flex;}
+  .modal{background:#fff;border-radius:12px;max-width:480px;width:100%;padding:20px 22px;}
+  .modal h3{margin:0 0 10px;color:var(--deep-green);}
+  .modal p{font-size:13px;line-height:1.7;margin:8px 0;}
+  .modal .hint{font-size:12px;color:var(--muted);}
+  .modal input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;}
+  .modal .row-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  .modal button{padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid var(--deep-green);}
+  .btn-primary{background:var(--deep-green);color:#fff;}
+  .btn-ghost{background:#fff;color:var(--deep-green);}
+  .btn-danger{background:#fff !important;color:var(--rose) !important;border-color:var(--rose) !important;}
+  .modal a{color:var(--deep-green);}
+
+  @media (max-width:720px){
+    main{padding:14px;}
+    header.top{padding:16px;}
+    .stats-row{padding:12px 14px;}
+    nav.tabs{padding:0 14px; overflow-x:auto;}
+    table.daily{font-size:12px; min-width:660px;}
+    .stage-group{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div>
+      <h1>2026 CPA 专业阶段备考打卡 Dashboard</h1>
+      <div class="sub">会计 · 财管 · 战略　|　考试日期 2026-08-31</div>
+    </div>
+    <div class="sync-area">
+      <span id="syncStatus" class="sync-status">未开启云同步</span>
+      <button id="syncBtn" class="sync-btn">☁ 同步设置</button>
+    </div>
+  </div>
+</header>
+
+<div class="stats-row" id="statsRow"></div>
+
+<nav class="tabs">
+  <button data-view="daily" class="active">📅 每日打卡</button>
+  <button data-view="chapters">📚 章节进度</button>
+</nav>
+
+<main>
+  <section id="view-daily" class="view active">
+    <div id="dailyContainer"></div>
+  </section>
+
+  <section id="view-chapters" class="view">
+    <div class="subject-nav" id="subjectNav"></div>
+    <div id="chaptersContainer"></div>
+  </section>
+</main>
+
+<div class="modal-mask" id="syncModal">
+  <div class="modal">
+    <h3>☁ 云同步设置</h3>
+    <p>用你的 GitHub 账号把打卡数据存到私密 Gist，手机 / iPad / 电脑自动同步。</p>
+    <p class="hint">① <a href="https://github.com/settings/tokens/new?scopes=gist&description=CPA2026%E6%89%93%E5%8D%A1%E5%90%8C%E6%AD%A5" target="_blank" rel="noopener">点这里创建 Token</a>（已自动勾选 gist 权限，Expiration 选 90 days 可覆盖到考试）→ Generate token → 复制。<br>② 粘贴到下面 → 保存并连接。每台设备只需设置一次，用同一个 Token。</p>
+    <input type="password" id="tokenInput" placeholder="粘贴 GitHub Token（ghp_ 开头）" autocomplete="off">
+    <div class="row-btns">
+      <button class="btn-primary" id="saveTokenBtn">保存并连接</button>
+      <button class="btn-danger" id="disconnectBtn">断开同步</button>
+      <button class="btn-ghost" id="closeModalBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer>数据保存在本机浏览器，开启云同步后自动备份到你的 GitHub 私密 Gist 并跨设备同步。基于《26年-注会-全年学习计划表-全科》整理。</footer>
+
+<script>
+const DATA = {"examDate": "2026-08-31", "subjects": [{"key": "acc", "name": "会计", "chapters": [{"id": "acc-1", "no": "第一章", "title": "总论", "score": "2分", "hours": "1h", "importance": "次重点", "sections": ["会计概述", "财务报告目标、会计基本假设和会计基础", "会计信息质量要求", "会计要素及其确认与计量", "财务报告", "可持续性信息披露"]}, {"id": "acc-2", "no": "第二章", "title": "存货", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["存货的确认和初始计量", "发出存货的计量", "期末存货的计量", "存货的清查盘点", "存货的列示与披露"]}, {"id": "acc-3", "no": "第三章", "title": "固定资产", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["固定资产的确认和初始计量", "固定资产的后续计量", "固定资产的处置"]}, {"id": "acc-4", "no": "第四章", "title": "无形资产", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["无形资产的确认和初始计量", "内部研究开发支出的确认和计量", "无形资产的后续计量", "无形资产的处置", "无形资产的列示与披露"]}, {"id": "acc-5", "no": "第五章", "title": "投资性房地产", "score": "2分", "hours": "5h", "importance": "次重点", "sections": ["投资性房地产的特征与范围", "投资性房地产的确认和初始计量", "投资性房地产的后续计量", "投资性房地产的转换和处置"]}, {"id": "acc-6", "no": "第六章", "title": "长期股权投资与合营安排", "score": "4~6分", "hours": "20h", "importance": "重点", "sections": ["基本概念", "长期股权投资的初始计量", "长期股权投资的后续计量", "长期股权投资核算方法的转换及处置", "合营安排"]}, {"id": "acc-7", "no": "第七章", "title": "资产减值", "score": "2分", "hours": "5h", "importance": "次重点", "sections": ["资产减值概述", "资产可收回金额的计量", "资产减值损失的确认与计量", "资产组的认定及减值处理", "商誉减值测试与处理"]}, {"id": "acc-8", "no": "第八章", "title": "负债", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["流动负债", "非流动负债"]}, {"id": "acc-9", "no": "第九章", "title": "职工薪酬", "score": "2分", "hours": "5h", "importance": "次重点", "sections": ["职工和职工薪酬的范围及分类", "短期薪酬的确认与计量", "离职后福利的确认与计量", "辞退福利的确认与计量", "其他长期职工福利的确认与计量"]}, {"id": "acc-10", "no": "第十章", "title": "股份支付", "score": "6分", "hours": "7h", "importance": "重点", "sections": ["股份支付概述", "股份支付的确认和计量", "股份支付的应用举例"]}, {"id": "acc-11", "no": "第十一章", "title": "借款费用", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["借款费用概述", "借款费用的确认", "借款费用的计量"]}, {"id": "acc-12", "no": "第十二章", "title": "或有事项", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["或有事项概述", "或有事项的确认和计量", "或有事项会计处理的具体应用", "或有事项的列报"]}, {"id": "acc-13", "no": "第十三章", "title": "金融工具", "score": "8～10分", "hours": "20h", "importance": "重点", "sections": ["金融工具概述", "金融资产和金融负债的分类和重分类", "金融负债和权益工具的区分", "金融工具的计量", "金融资产转移", "套期会计", "金融工具的披露"]}, {"id": "acc-14", "no": "第十四章", "title": "租赁", "score": "6～8分", "hours": "10h", "importance": "重点", "sections": ["租赁概述", "承租人的会计处理", "出租人的会计处理", "特殊租赁业务的会计处理"]}, {"id": "acc-15", "no": "第十五章", "title": "持有待售的非流动资产、处置组和终止经营", "score": "2～3分", "hours": "3h", "importance": "次重点", "sections": ["持有待售的非流动资产和处置组", "终止经营"]}, {"id": "acc-16", "no": "第十六章", "title": "其他权益工具和所有者权益", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["实收资本", "其他综合收益的重分类", "资本公积、其他综合收益及留存收益"]}, {"id": "acc-17", "no": "第十七章", "title": "收入、费用和利润", "score": "12分", "hours": "20h", "importance": "重点", "sections": ["收入", "费用", "利润"]}, {"id": "acc-18", "no": "第十八章", "title": "政府补助", "score": "2～4分", "hours": "3h", "importance": "重点", "sections": ["政府补助的概述", "政府补助的会计处理", "政府补助的列报"]}, {"id": "acc-19", "no": "第十九章", "title": "所得税", "score": "4～6分", "hours": "7h", "importance": "重点", "sections": ["所得税会计的基本原理", "资产、负债的计税基础", "暂时性差异", "递延所得税资产及负债的确认和计量", "所得税费用的确认和计量", "所得税的列报"]}, {"id": "acc-20", "no": "第二十章", "title": "非货币性资产交换", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["非货币性资产交换的概念", "非货币性资产交换的确认和计量", "非货币性资产交换的会计处理"]}, {"id": "acc-21", "no": "第二十一章", "title": "债务重组", "score": "5分", "hours": "3h", "importance": "重点", "sections": ["债务重组的定义和方式", "债务重组的会计处理", "债务重组的相关披露"]}, {"id": "acc-22", "no": "第二十二章", "title": "外币折算", "score": "2分", "hours": "5h", "importance": "次重点", "sections": ["记账本位币的确定", "外币交易的会计处理", "外币财务报表的折算"]}, {"id": "acc-23", "no": "第二十三章", "title": "财务报告", "score": "6分", "hours": "5h", "importance": "重点", "sections": ["财务报表概述", "资产负债表", "利润表", "现金流量表", "所有者权益变动表", "财务报表附注披露", "中期财务报告"]}, {"id": "acc-24", "no": "第二十四章", "title": "会计政策、会计估计及其变更和差错更正", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["会计政策及其变更概述", "会计估计及其变更概述", "会计政策与会计估计变更的划分", "会计政策和会计估计变更的会计处理", "前期差错及其更正"]}, {"id": "acc-25", "no": "第二十五章", "title": "资产负债表日后事项", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["资产负债表日后事项概述", "调整事项的会计处理", "非调整事项的会计处理"]}, {"id": "acc-26", "no": "第二十六章", "title": "企业合并", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["企业合并概述", "企业合并的会计处理"]}, {"id": "acc-27", "no": "第二十七章", "title": "合并财务报表", "score": "14～16分", "hours": "20h", "importance": "重点", "sections": ["合并范围的确定", "合并财务报表编制原则、前期准备事项及程序", "长期股权投资与所有者权益的合并处理（同一控制下）", "长期股权投资与所有者权益的合并处理（非同一控制下）", "内部商品交易的合并处理", "内部债权债务的合并处理", "内部固定资产交易的合并处理", "内部无形资产交易的合并处理", "特殊交易在合并财务报表中的会计处理", "所得税会计相关的合并处理", "合并现金流量表的编制"]}, {"id": "acc-28", "no": "第二十八章", "title": "每股收益", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["每股收益的基本概念", "基本每股收益", "稀释每股收益", "每股收益的列报"]}, {"id": "acc-29", "no": "第二十九章", "title": "公允价值计量", "score": "2分", "hours": "3h", "importance": "次重点", "sections": ["公允价值概述", "公允价值计量要求", "公允价值计量的具体应用"]}, {"id": "acc-30", "no": "第三十章", "title": "政府及民间非营利组织会计", "score": "2分", "hours": "2h", "importance": "次重点", "sections": ["政府会计概述", "政府单位特定业务的会计核算", "民间非营利组织会计"]}]}, {"key": "fin", "name": "财管", "chapters": [{"id": "fin-1", "no": "第一章", "title": "财务管理概述", "score": "2分", "hours": "3h", "importance": "非重点", "sections": ["企业组织形式和财务管理内容", "财务管理的目标与利益相关者的要求", "财务管理的基础概念和基本理论", "金融工具与金融市场"]}, {"id": "fin-2", "no": "第二章", "title": "财务报表分析和财务预测", "score": "8分", "hours": "15h", "importance": "重点", "sections": ["财务报表分析的框架与方法", "财务比率分析", "财务预测的步骤和方法", "增长率与资本需求的测算"]}, {"id": "fin-3", "no": "第三章", "title": "价值评估基础", "score": "6分", "hours": "7h", "importance": "重点", "sections": ["利率", "货币时间价值", "风险与报酬"]}, {"id": "fin-4", "no": "第四章", "title": "资本成本", "score": "6分", "hours": "18h", "importance": "重点", "sections": ["资本成本的概念和影响因素", "债务资本成本的估计", "普通股资本成本的估计", "混合筹资资本成本的估计", "加权平均资本成本的计算", "债券、股票价值评估"]}, {"id": "fin-5", "no": "第五章", "title": "投资项目资本预算", "score": "10分", "hours": "15h", "importance": "重点", "sections": ["投资项目的类型和评价程序", "投资项目的评价方法", "投资项目现金流量的估计", "投资项目折现率的估计", "投资项目的敏感分析"]}, {"id": "fin-6", "no": "第六章", "title": "期权价值评估", "score": "7分", "hours": "7h", "importance": "重点", "sections": ["衍生工具概述", "期权的概念和类型", "单一期权的损益分析", "期权的投资策略", "金融期权价值的影响因素", "金融期权价值的评估方法", "实物期权价值评估"]}, {"id": "fin-7", "no": "第七章", "title": "企业价值评估", "score": "8分", "hours": "7h", "importance": "重点", "sections": ["企业价值评估的目的和对象", "企业价值评估方法"]}, {"id": "fin-8", "no": "第八章", "title": "资本结构", "score": "5分", "hours": "7h", "importance": "次重点", "sections": ["资本结构理论", "资本结构决策分析"]}, {"id": "fin-9", "no": "第九章", "title": "长期筹资", "score": "8分", "hours": "10h", "importance": "重点", "sections": ["长期债务筹资", "普通股筹资", "混合筹资", "租赁筹资"]}, {"id": "fin-10", "no": "第十章", "title": "股利分配、股票分割与股票回购", "score": "4分", "hours": "5h", "importance": "非重点", "sections": ["股利理论与股利政策", "股利的种类、支付程序与分配的影响", "股票分割与股票回购"]}, {"id": "fin-11", "no": "第十一章", "title": "营运资本管理", "score": "6分", "hours": "7h", "importance": "重点", "sections": ["营运资本管理策略", "现金管理", "应收款项管理", "存货管理", "短期债务管理"]}, {"id": "fin-12", "no": "第十二章", "title": "产品成本计算", "score": "8分", "hours": "10h", "importance": "重点", "sections": ["成本的分类", "产品成本的归集和分配", "产品成本计算的方法"]}, {"id": "fin-13", "no": "第十三章", "title": "标准成本法", "score": "4分", "hours": "5h", "importance": "次重点", "sections": ["标准成本及其制定", "标准成本的差异分析"]}, {"id": "fin-14", "no": "第十四章", "title": "作业成本法", "score": "4分", "hours": "7h", "importance": "次重点", "sections": ["作业成本法的概念与特点", "作业成本计算", "作业管理", "变动成本法"]}, {"id": "fin-15", "no": "第十五章", "title": "本量利分析", "score": "8分", "hours": "10h", "importance": "重点", "sections": ["本量利的一般关系", "保本分析", "保利分析", "利润敏感分析", "杠杆系数的衡量"]}, {"id": "fin-16", "no": "第十六章", "title": "短期经营决策", "score": "5分", "hours": "10h", "importance": "重点", "sections": ["短期经营决策概述", "生产决策", "定价决策"]}, {"id": "fin-17", "no": "第十七章", "title": "全面预算", "score": "5分", "hours": "10h", "importance": "重点", "sections": ["全面预算概述", "全面预算的编制方法", "营业预算的编制", "财务预算的编制"]}, {"id": "fin-18", "no": "第十八章", "title": "责任会计", "score": "4分", "hours": "5h", "importance": "次重点", "sections": ["企业组织结构", "责任成本", "成本中心", "利润中心", "投资中心", "内部转移价格"]}, {"id": "fin-19", "no": "第十九章", "title": "业绩评价", "score": "4分", "hours": "3h", "importance": "次重点", "sections": ["财务业绩评价与非财务业绩评价", "关键绩效指标法", "平衡计分卡", "经济增加值", "绩效棱柱模型"]}]}, {"key": "str", "name": "战略", "chapters": [{"id": "str-1", "no": "第一章", "title": "战略与战略管理概述", "score": "5～7分", "hours": "3h", "importance": "次重点", "sections": ["公司战略的基本概念", "公司战略管理"]}, {"id": "str-2", "no": "第二章", "title": "战略分析", "score": "15～20分", "hours": "10h", "importance": "重点", "sections": ["企业外部环境分析", "企业内部环境分析", "企业内外部环境综合分析"]}, {"id": "str-3", "no": "第三章", "title": "战略选择", "score": "35～40分", "hours": "20h", "importance": "重点", "sections": ["总体战略", "业务单位战略", "职能战略", "国际化经营战略"]}, {"id": "str-4", "no": "第四章", "title": "战略实施", "score": "10～15分", "hours": "10h", "importance": "次重点", "sections": ["公司战略与组织结构", "公司战略与企业文化", "战略控制", "公司战略与数字化技术"]}, {"id": "str-5", "no": "第五章", "title": "公司治理", "score": "5～7分", "hours": "7h", "importance": "次重点", "sections": ["公司治理概述", "公司治理三大问题", "公司内部治理结构和外部治理机制", "公司治理原则"]}, {"id": "str-6", "no": "第六章", "title": "风险与风险管理概述", "score": "2～3分", "hours": "2h", "importance": "次重点", "sections": ["风险的概念及风险的要素", "风险管理的概念、特征、目标和职能", "风险管理理论的演进和风险管理实践的发展"]}, {"id": "str-7", "no": "第七章", "title": "风险管理的流程、体系与方法", "score": "6～8分", "hours": "4h", "importance": "重点", "sections": ["风险管理的流程", "风险管理体系", "风险管理的技术与方法"]}, {"id": "str-8", "no": "第八章", "title": "企业面对的主要风险与应对", "score": "6～8分", "hours": "8h", "importance": "重点", "sections": ["战略风险与应对", "市场风险与应对", "财务风险与应对", "运营风险与应对", "法律风险和合规风险与应对"]}]}], "daily": [{"id": "day-1", "date": "2026-07-03", "weekday": "周五", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十四章 租赁（9.5h，今日集中学完）", "fin": "第一章 财务管理概述①·收尾（0.5h） + 第二章 财务报表分析和财务预测①（0.5h）", "str": "第一章 战略与战略管理概述①（0.5h）"}, "plannedHours": 3}, {"id": "day-2", "date": "2026-07-04", "weekday": "周六", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十五章 持有待售、处置组和终止经营①·收尾（1.5h） + 第十六章 其他权益工具和所有者权益①·收尾（1.5h） + 第十七章 收入、费用和利润①（0.5h）", "fin": "第二章 财务报表分析和财务预测②·收尾（2h）", "str": "第一章 战略与战略管理概述②·收尾（0.5h） + 第二章 战略分析①（0.5h）"}, "plannedHours": 6.5}, {"id": "day-3", "date": "2026-07-05", "weekday": "周日", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润②（3.5h）", "fin": "第三章 价值评估基础①·收尾（1h） + 第四章 资本成本①（1h）", "str": "第二章 战略分析②（1h）"}, "plannedHours": 6.5}, {"id": "day-4", "date": "2026-07-06", "weekday": "周一", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润③（1.5h）", "fin": "第四章 资本成本②（1h）", "str": "第二章 战略分析③（0.5h）"}, "plannedHours": 3}, {"id": "day-5", "date": "2026-07-07", "weekday": "周二", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润④（1.5h）", "fin": "第四章 资本成本③·收尾（1h）", "str": "第二章 战略分析④（0.5h）"}, "plannedHours": 3}, {"id": "day-6", "date": "2026-07-08", "weekday": "周三", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润⑤（1.5h）", "fin": "第五章 投资项目资本预算①（1h）", "str": "第二章 战略分析⑤（0.5h）"}, "plannedHours": 3}, {"id": "day-7", "date": "2026-07-09", "weekday": "周四", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润⑥（1.5h）", "fin": "第五章 投资项目资本预算②（1h）", "str": "第二章 战略分析⑥（0.5h）"}, "plannedHours": 3}, {"id": "day-8", "date": "2026-07-10", "weekday": "周五", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润⑦（1.5h）", "fin": "第五章 投资项目资本预算③·收尾（0.5h） + 第六章 期权价值评估①（0.5h）", "str": "第二章 战略分析⑦（0.5h）"}, "plannedHours": 3}, {"id": "day-9", "date": "2026-07-11", "weekday": "周六", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润⑧（3.5h）", "fin": "第六章 期权价值评估②·收尾（0.5h） + 第七章 企业价值评估①·收尾（1h） + 第八章 资本结构①（0.5h）", "str": "第二章 战略分析⑧·收尾（0.5h） + 第三章 战略选择①（0.5h）"}, "plannedHours": 6.5}, {"id": "day-10", "date": "2026-07-12", "weekday": "周日", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润⑨（3.5h）", "fin": "第八章 资本结构②·收尾（0.5h） + 第九章 长期筹资①·收尾（1.5h）", "str": "第三章 战略选择②（1h）"}, "plannedHours": 6.5}, {"id": "day-11", "date": "2026-07-13", "weekday": "周一", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十七章 收入、费用和利润⑩·收尾（1h） + 第十八章 政府补助①（0.5h）", "fin": "第十章 股利分配、股票分割与股票回购①·收尾（1h）", "str": "第三章 战略选择③（0.5h）"}, "plannedHours": 3}, {"id": "day-12", "date": "2026-07-14", "weekday": "周二", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十八章 政府补助②（1.5h）", "fin": "第十一章 营运资本管理①·收尾（1h）", "str": "第三章 战略选择④（0.5h）"}, "plannedHours": 3}, {"id": "day-13", "date": "2026-07-15", "weekday": "周三", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十八章 政府补助③·收尾（1h） + 第十九章 所得税①（0.5h）", "fin": "第十二章 产品成本计算①（1h）", "str": "第三章 战略选择⑤（0.5h）"}, "plannedHours": 3}, {"id": "day-14", "date": "2026-07-16", "weekday": "周四", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十九章 所得税②（1.5h）", "fin": "第十二章 产品成本计算②（1h）", "str": "第三章 战略选择⑥（0.5h）"}, "plannedHours": 3}, {"id": "day-15", "date": "2026-07-17", "weekday": "周五", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十九章 所得税③（1.5h）", "fin": "第十二章 产品成本计算③（1h）", "str": "第三章 战略选择⑦（0.5h）"}, "plannedHours": 3}, {"id": "day-16", "date": "2026-07-18", "weekday": "周六", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十九章 所得税④（3.5h）", "fin": "第十二章 产品成本计算④（2h）", "str": "第三章 战略选择⑧（1h）"}, "plannedHours": 6.5}, {"id": "day-17", "date": "2026-07-19", "weekday": "周日", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第十九章 所得税⑤·收尾（0.5h） + 第二十章 非货币性资产交换①·收尾（1.5h） + 第二十一章 债务重组①（1.5h）", "fin": "第十二章 产品成本计算⑤·收尾（2h）", "str": "第三章 战略选择⑨（1h）"}, "plannedHours": 6.5}, {"id": "day-18", "date": "2026-07-20", "weekday": "周一", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十一章 债务重组②·收尾（1.5h）", "fin": "第十三章 标准成本法①（1h）", "str": "第三章 战略选择⑩（0.5h）"}, "plannedHours": 3}, {"id": "day-19", "date": "2026-07-21", "weekday": "周二", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十二章 外币折算①（1.5h）", "fin": "第十三章 标准成本法②·收尾（1h）", "str": "第三章 战略选择⑪（0.5h）"}, "plannedHours": 3}, {"id": "day-20", "date": "2026-07-22", "weekday": "周三", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十二章 外币折算②·收尾（1h） + 第二十三章 财务报告①（0.5h）", "fin": "第十四章 作业成本法①（1h）", "str": "第三章 战略选择⑫（0.5h）"}, "plannedHours": 3}, {"id": "day-21", "date": "2026-07-23", "weekday": "周四", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十三章 财务报告②（1.5h）", "fin": "第十四章 作业成本法②（1h）", "str": "第三章 战略选择⑬（0.5h）"}, "plannedHours": 3}, {"id": "day-22", "date": "2026-07-24", "weekday": "周五", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十三章 财务报告③（1.5h）", "fin": "第十四章 作业成本法③·收尾（1h）", "str": "第三章 战略选择⑭（0.5h）"}, "plannedHours": 3}, {"id": "day-23", "date": "2026-07-25", "weekday": "周六", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十三章 财务报告④·收尾（1.5h） + 第二十四章 会计政策、估计变更和差错更正①·收尾（1.5h） + 第二十五章 资产负债表日后事项①（0.5h）", "fin": "第十五章 本量利分析①（2h）", "str": "第三章 战略选择⑮·收尾（1h）"}, "plannedHours": 6.5}, {"id": "day-24", "date": "2026-07-26", "weekday": "周日", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十五章 资产负债表日后事项②·收尾（1h） + 第二十六章 企业合并①·收尾（1.5h） + 第二十七章 合并财务报表①（1h）", "fin": "第十五章 本量利分析②（2h）", "str": "第四章 战略实施①（1h）"}, "plannedHours": 6.5}, {"id": "day-25", "date": "2026-07-27", "weekday": "周一", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表②（1.5h）", "fin": "第十五章 本量利分析③（1h）", "str": "第四章 战略实施②（0.5h）"}, "plannedHours": 3}, {"id": "day-26", "date": "2026-07-28", "weekday": "周二", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表③（1.5h）", "fin": "第十五章 本量利分析④（1h）", "str": "第四章 战略实施③·收尾（0.5h）"}, "plannedHours": 3}, {"id": "day-27", "date": "2026-07-29", "weekday": "周三", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表④（1.5h）", "fin": "第十五章 本量利分析⑤·收尾（1h）", "str": "第五章 公司治理①（0.5h）"}, "plannedHours": 3}, {"id": "day-28", "date": "2026-07-30", "weekday": "周四", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表⑤（1.5h）", "fin": "第十六章 短期经营决策①（1h）", "str": "第五章 公司治理②（0.5h）"}, "plannedHours": 3}, {"id": "day-29", "date": "2026-07-31", "weekday": "周五", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表⑥（1.5h）", "fin": "第十六章 短期经营决策②（1h）", "str": "第五章 公司治理③（0.5h）"}, "plannedHours": 3}, {"id": "day-30", "date": "2026-08-01", "weekday": "周六", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表⑦（3.5h）", "fin": "第十六章 短期经营决策③（2h）", "str": "第五章 公司治理④·收尾（0.5h） + 第六章 风险与风险管理概述①·收尾（0.5h）"}, "plannedHours": 6.5}, {"id": "day-31", "date": "2026-08-02", "weekday": "周日", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表⑧（3.5h）", "fin": "第十六章 短期经营决策④（2h）", "str": "第七章 风险管理的流程、体系与方法①（1h）"}, "plannedHours": 6.5}, {"id": "day-32", "date": "2026-08-03", "weekday": "周一", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表⑨（1.5h）", "fin": "第十六章 短期经营决策⑤·收尾（0.5h） + 第十七章 全面预算①（0.5h）", "str": "第七章 风险管理的流程、体系与方法②（0.5h）"}, "plannedHours": 3}, {"id": "day-33", "date": "2026-08-04", "weekday": "周二", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表⑩（1.5h）", "fin": "第十七章 全面预算②（1h）", "str": "第七章 风险管理的流程、体系与方法③·收尾（0.5h）"}, "plannedHours": 3}, {"id": "day-34", "date": "2026-08-05", "weekday": "周三", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十七章 合并财务报表⑪·收尾（1h） + 第二十八章 每股收益①（0.5h）", "fin": "第十七章 全面预算③（1h）", "str": "第八章 企业面对的主要风险与应对①（0.5h）"}, "plannedHours": 3}, {"id": "day-35", "date": "2026-08-06", "weekday": "周四", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十八章 每股收益②·收尾（1h） + 第二十九章 公允价值计量①（0.5h）", "fin": "第十七章 全面预算④（1h）", "str": "第八章 企业面对的主要风险与应对②（0.5h）"}, "plannedHours": 3}, {"id": "day-36", "date": "2026-08-07", "weekday": "周五", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第二十九章 公允价值计量②·收尾（1h） + 第三十章 政府及民间非营利组织会计①（0.5h）", "fin": "第十七章 全面预算⑤（1h）", "str": "第八章 企业面对的主要风险与应对③（0.5h）"}, "plannedHours": 3}, {"id": "day-37", "date": "2026-08-08", "weekday": "周六", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第三十章 政府及民间非营利组织会计②·收尾（0.5h）", "fin": "第十七章 全面预算⑥·收尾（2h）", "str": "第八章 企业面对的主要风险与应对④（1h）"}, "plannedHours": 6.5}, {"id": "day-38", "date": "2026-08-09", "weekday": "周日", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第一轮机动：错题巩固与薄弱章节复习（19-30章）", "fin": "第十八章 责任会计①·收尾（2h）", "str": "第八章 企业面对的主要风险与应对⑤（1h）"}, "plannedHours": 6.5}, {"id": "day-39", "date": "2026-08-10", "weekday": "周一", "stage": "第一轮：会计+财管+战略 按章节学习", "tasks": {"acc": "第一轮机动：错题巩固与薄弱章节复习（19-30章）", "fin": "第十九章 业绩评价①·收尾（1h）", "str": "第八章 企业面对的主要风险与应对⑥·收尾（0.5h）"}, "plannedHours": 3}, {"id": "day-40", "date": "2026-08-11", "weekday": "周二", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-41", "date": "2026-08-12", "weekday": "周三", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-42", "date": "2026-08-13", "weekday": "周四", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-43", "date": "2026-08-14", "weekday": "周五", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-44", "date": "2026-08-15", "weekday": "周六", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "主观题专项：合并报表+所得税", "fin": "整套真题模考（限时2.5小时）+复盘", "str": "主观题默写+背诵（1.5小时）"}, "plannedHours": 6.5}, {"id": "day-45", "date": "2026-08-16", "weekday": "周日", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "主观题专项：合并报表+所得税", "fin": "整套真题模考（限时2.5小时）+复盘", "str": "主观题默写+背诵（1.5小时）"}, "plannedHours": 6.5}, {"id": "day-46", "date": "2026-08-17", "weekday": "周一", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-47", "date": "2026-08-18", "weekday": "周二", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-48", "date": "2026-08-19", "weekday": "周三", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-49", "date": "2026-08-20", "weekday": "周四", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-50", "date": "2026-08-21", "weekday": "周五", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-51", "date": "2026-08-22", "weekday": "周六", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "整套真题模考（限时3小时）+复盘", "fin": "大题限时训练", "str": "主观题默写+背诵（1.5小时）"}, "plannedHours": 6.5}, {"id": "day-52", "date": "2026-08-23", "weekday": "周日", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "整套真题模考（限时3小时，主观题为主）+复盘"}, "plannedHours": 6.5}, {"id": "day-53", "date": "2026-08-24", "weekday": "周一", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-54", "date": "2026-08-25", "weekday": "周二", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-55", "date": "2026-08-26", "weekday": "周三", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-56", "date": "2026-08-27", "weekday": "周四", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-57", "date": "2026-08-28", "weekday": "周五", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "真题主观题限时训练（1小时）", "fin": "真题限时训练：练速度（1小时）", "str": "狂背核心考点+口诀（1小时+通勤碎片）"}, "plannedHours": 3}, {"id": "day-58", "date": "2026-08-29", "weekday": "周六", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "主观题专项：合并报表+所得税", "fin": "整套真题模考（限时2.5小时）+复盘", "str": "主观题默写+背诵（1.5小时）"}, "plannedHours": 6.5}, {"id": "day-59", "date": "2026-08-30", "weekday": "周日", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "轻量过错题本+分录模板", "fin": "过公式卡片，不做新题", "str": "过背诵框架"}, "plannedHours": 6.5}, {"id": "day-60", "date": "2026-08-31", "weekday": "周一", "stage": "第二轮：真题+考前冲刺", "tasks": {"acc": "轻量过错题本+分录模板", "fin": "过公式卡片，不做新题", "str": "过背诵框架"}, "plannedHours": 3}]};
+const STORAGE_KEY = "cpa2026_dashboard_v1";
+
+function loadState(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  }catch(e){ return {}; }
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  scheduleSync();
+}
+let state = loadState();
+state.chapters = state.chapters || {}; // { chapterId: {yuxi:bool, tingke:bool, zuoti:bool, fupan:bool} }
+state.daily = state.daily || {}; // { dayId: {acc:bool, fin:bool, str:bool, actualHours:num} }
+state.chapterOpen = state.chapterOpen || {};
+
+const STAGE_ORDER = [];
+DATA.daily.forEach(d=>{ if(!STAGE_ORDER.includes(d.stage)) STAGE_ORDER.push(d.stage); });
+
+function todayStr(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+}
+
+function daysUntilExam(){
+  const exam = new Date(DATA.examDate+"T00:00:00");
+  const now = new Date(todayStr()+"T00:00:00");
+  return Math.round((exam-now)/86400000);
+}
+
+const CHAPTER_TASKS = [["yuxi","预习"],["tingke","听课"],["zuoti","做题"],["fupan","复盘"]];
+
+function chapterDone(ch){
+  const s = state.chapters[ch.id] || {};
+  return CHAPTER_TASKS.every(([k])=>s[k]);
+}
+function chapterTaskCount(ch){
+  const s = state.chapters[ch.id] || {};
+  return CHAPTER_TASKS.filter(([k])=>s[k]).length;
+}
+
+function computeStats(){
+  let totalChapters=0, doneChapters=0, totalTasks=0, doneTasks=0;
+  DATA.subjects.forEach(sub=>{
+    sub.chapters.forEach(ch=>{
+      totalChapters++;
+      if(chapterDone(ch)) doneChapters++;
+      totalTasks += CHAPTER_TASKS.length;
+      doneTasks += chapterTaskCount(ch);
+    });
+  });
+
+  let totalDayTasks=0, doneDayTasks=0, fullDays=0;
+  DATA.daily.forEach(day=>{
+    const s = state.daily[day.id] || {};
+    let dayTotal=0, dayDone=0;
+    ["acc","fin","str"].forEach(k=>{
+      if(day.tasks[k] && day.tasks[k] !== "—"){
+        dayTotal++;
+        totalDayTasks++;
+        if(s[k]){ dayDone++; doneDayTasks++; }
+      }
+    });
+    if(dayTotal>0 && dayDone===dayTotal) fullDays++;
+  });
+
+  return {totalChapters, doneChapters, totalTasks, doneTasks, totalDayTasks, doneDayTasks, fullDays, totalDays: DATA.daily.length};
+}
+
+function renderStats(){
+  const s = computeStats();
+  const dleft = daysUntilExam();
+  const chapterPct = s.totalTasks ? Math.round(s.doneTasks/s.totalTasks*100) : 0;
+  const dailyPct = s.totalDayTasks ? Math.round(s.doneDayTasks/s.totalDayTasks*100) : 0;
+
+  const cards = [
+    {label:"距考试天数", value: (dleft>=0? dleft : 0) + " 天", bar:null},
+    {label:"章节打卡进度", value: `${s.doneChapters}/${s.totalChapters} 章完成`, bar: chapterPct},
+    {label:"任务打卡进度（预习/听课/做题/复盘）", value: `${s.doneTasks}/${s.totalTasks}（${chapterPct}%）`, bar: chapterPct},
+    {label:"每日计划完成", value: `${s.fullDays}/${s.totalDays} 天全勤（${dailyPct}%）`, bar: dailyPct},
+  ];
+  const el = document.getElementById("statsRow");
+  el.innerHTML = cards.map(c=>`
+    <div class="stat-card">
+      <div class="label">${c.label}</div>
+      <div class="value">${c.value}</div>
+      ${c.bar!==null ? `<div class="bar-outer"><div class="bar-inner" style="width:${c.bar}%"></div></div>` : ""}
+    </div>
+  `).join("");
+}
+
+// ---------- Chapters view ----------
+let activeSubject = DATA.subjects[0].key;
+
+function renderSubjectNav(){
+  const el = document.getElementById("subjectNav");
+  el.innerHTML = DATA.subjects.map(sub=>{
+    const chs = sub.chapters;
+    const done = chs.filter(chapterDone).length;
+    return `<button data-sub="${sub.key}" class="${sub.key===activeSubject?'active':''}">${sub.name}（${done}/${chs.length}）</button>`;
+  }).join("");
+  el.querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      activeSubject = btn.dataset.sub;
+      renderSubjectNav();
+      renderChapters();
+    });
+  });
+}
+
+function renderChapters(){
+  const sub = DATA.subjects.find(s=>s.key===activeSubject);
+  const el = document.getElementById("chaptersContainer");
+  el.innerHTML = sub.chapters.map(ch=>{
+    const s = state.chapters[ch.id] || {};
+    const done = chapterDone(ch);
+    const cnt = chapterTaskCount(ch);
+    const open = !!state.chapterOpen[ch.id];
+    return `
+    <div class="chapter-card ${done?'done':''}" data-id="${ch.id}">
+      <div class="chapter-head" data-toggle="${ch.id}">
+        <span class="chapter-no">${ch.no}</span>
+        <span class="chapter-title">${ch.title}</span>
+        <span class="badge score">${ch.score}</span>
+        <span class="badge hours">${ch.hours}</span>
+        <span class="badge importance-${ch.importance}">${ch.importance}</span>
+        <span class="chapter-progress">${cnt}/4</span>
+      </div>
+      <div class="chapter-body ${open?'open':''}" id="body-${ch.id}">
+        <div class="checklist">
+          ${CHAPTER_TASKS.map(([k,label])=>`
+            <label>
+              <input type="checkbox" data-chapter="${ch.id}" data-task="${k}" ${s[k]?'checked':''}>
+              ${label}
+            </label>
+          `).join("")}
+        </div>
+        <div class="sections">${ch.sections.map(sec=>`<span>${sec}</span>`).join("")}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  el.querySelectorAll("[data-toggle]").forEach(headEl=>{
+    headEl.addEventListener("click", (e)=>{
+      if(e.target.tagName === "INPUT") return;
+      const id = headEl.dataset.toggle;
+      state.chapterOpen[id] = !state.chapterOpen[id];
+      document.getElementById("body-"+id).classList.toggle("open");
+    });
+  });
+
+  el.querySelectorAll('input[type=checkbox][data-chapter]').forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      const id = cb.dataset.chapter;
+      const task = cb.dataset.task;
+      state.chapters[id] = state.chapters[id] || {};
+      state.chapters[id][task] = cb.checked;
+      state.chapters[id]._ts = Date.now();
+      saveState();
+      renderStats();
+      renderSubjectNav();
+      renderChapters();
+    });
+  });
+}
+
+// ---------- Daily view ----------
+function renderDaily(){
+  const el = document.getElementById("dailyContainer");
+  const today = todayStr();
+  let html = "";
+  STAGE_ORDER.forEach(stage=>{
+    const days = DATA.daily.filter(d=>d.stage===stage);
+    html += `<div class="stage-group">
+      <div class="stage-title">${stage}</div>
+      <table class="daily">
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>星期</th>
+            <th>会计</th>
+            <th>财管</th>
+            <th>战略</th>
+            <th>计划学时</th>
+            <th>实际学时</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${days.map(day=>{
+            const s = state.daily[day.id] || {};
+            const isToday = day.date===today;
+            const isPast = day.date < today;
+            let dayTotal=0, dayDone=0;
+            ["acc","fin","str"].forEach(k=>{
+              if(day.tasks[k] && day.tasks[k]!=="—"){ dayTotal++; if(s[k]) dayDone++; }
+            });
+            const incomplete = isPast && dayTotal>0 && dayDone<dayTotal;
+            const rowClass = [isToday?'today':'', incomplete?'past-incomplete':''].join(" ").trim();
+            const subjCell = (key, label)=>{
+              const task = day.tasks[key];
+              if(!task || task==="—"){
+                return `<td><span class="task-cell disabled">—</span></td>`;
+              }
+              return `<td><label class="task-cell">
+                <input type="checkbox" data-day="${day.id}" data-subj="${key}" ${s[key]?'checked':''}>
+                <span>${task}</span>
+              </label></td>`;
+            };
+            return `<tr class="${rowClass}">
+              <td class="date-cell">${day.date}</td>
+              <td class="weekday-cell">${day.weekday}</td>
+              ${subjCell('acc')}
+              ${subjCell('fin')}
+              ${subjCell('str')}
+              <td class="hours-cell">${day.plannedHours}h</td>
+              <td class="hours-cell"><input type="number" step="0.5" min="0" style="width:56px" data-hours="${day.id}" value="${s.actualHours!=null?s.actualHours:''}"></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>`;
+  });
+  el.innerHTML = html;
+
+  el.querySelectorAll('input[type=checkbox][data-day]').forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      const id = cb.dataset.day;
+      const subj = cb.dataset.subj;
+      state.daily[id] = state.daily[id] || {};
+      state.daily[id][subj] = cb.checked;
+      state.daily[id]._ts = Date.now();
+      saveState();
+      renderStats();
+      renderDaily();
+    });
+  });
+  el.querySelectorAll('input[type=number][data-hours]').forEach(inp=>{
+    inp.addEventListener("change", ()=>{
+      const id = inp.dataset.hours;
+      state.daily[id] = state.daily[id] || {};
+      state.daily[id].actualHours = inp.value === "" ? null : parseFloat(inp.value);
+      state.daily[id]._ts = Date.now();
+      saveState();
+    });
+  });
+
+  // auto scroll to today's row on first load only
+  if(!window._scrolledToday){
+    const todayRow = el.querySelector("tr.today");
+    if(todayRow){
+      window._scrolledToday = true;
+      setTimeout(()=>todayRow.scrollIntoView({block:"center", behavior:"smooth"}), 300);
+    }
+  }
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll("nav.tabs button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById("view-"+btn.dataset.view).classList.add("active");
+  });
+});
+
+// ---------- Cloud sync (GitHub Gist) ----------
+const SYNC_KEY = "cpa2026_sync_v1";
+const GIST_FILENAME = "cpa2026-dashboard-data.json";
+let sync = {token:"", gistId:""};
+try{ Object.assign(sync, JSON.parse(localStorage.getItem(SYNC_KEY)) || {}); }catch(e){}
+let syncTimer = null, syncBusy = false, syncQueued = false;
+
+function saveSyncCfg(){ localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); }
+
+function setSyncStatus(txt, cls){
+  const el = document.getElementById("syncStatus");
+  el.textContent = txt;
+  el.className = "sync-status" + (cls ? " " + cls : "");
+}
+
+async function gh(path, opts){
+  opts = opts || {};
+  const res = await fetch("https://api.github.com" + path, Object.assign({}, opts, {
+    headers: Object.assign({
+      "Authorization": "Bearer " + sync.token,
+      "Accept": "application/vnd.github+json"
+    }, opts.headers || {})
+  }));
+  if(!res.ok) throw new Error("GitHub API " + res.status);
+  return res.json();
+}
+
+function mergeEntities(a, b){
+  a = a || {}; b = b || {};
+  const out = {};
+  new Set(Object.keys(a).concat(Object.keys(b))).forEach(id=>{
+    const ea = a[id], eb = b[id];
+    if(!ea){ out[id] = eb; }
+    else if(!eb){ out[id] = ea; }
+    else{ out[id] = (ea._ts||0) >= (eb._ts||0) ? ea : eb; }
+  });
+  return out;
+}
+
+function mergeRemote(remote){
+  if(!remote || typeof remote !== "object") return;
+  state.chapters = mergeEntities(state.chapters, remote.chapters);
+  state.daily = mergeEntities(state.daily, remote.daily);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+async function findOrCreateGist(){
+  const list = await gh("/gists?per_page=100");
+  const hit = list.find(g => g.files && g.files[GIST_FILENAME]);
+  if(hit){
+    sync.gistId = hit.id;
+  }else{
+    const g = await gh("/gists", {method:"POST", body: JSON.stringify({
+      description: "CPA2026 备考打卡数据（自动同步，请勿手动修改）",
+      public: false,
+      files: {[GIST_FILENAME]: {content: "{}"}}
+    })});
+    sync.gistId = g.id;
+  }
+  saveSyncCfg();
+}
+
+async function readRemote(){
+  const g = await gh("/gists/" + sync.gistId);
+  const f = g.files[GIST_FILENAME];
+  if(!f) return null;
+  let content = f.content;
+  if(f.truncated){ content = await (await fetch(f.raw_url)).text(); }
+  try{ return JSON.parse(content); }catch(e){ return null; }
+}
+
+async function doSync(push){
+  if(!sync.token) return;
+  if(syncBusy){ syncQueued = true; return; }
+  syncBusy = true;
+  setSyncStatus("同步中…");
+  try{
+    if(!sync.gistId) await findOrCreateGist();
+    mergeRemote(await readRemote());
+    if(push){
+      await gh("/gists/" + sync.gistId, {method:"PATCH", body: JSON.stringify({
+        files: {[GIST_FILENAME]: {content: JSON.stringify({chapters: state.chapters, daily: state.daily})}}
+      })});
+    }
+    renderAll();
+    const t = new Date();
+    setSyncStatus("已同步 " + String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0"), "ok");
+  }catch(e){
+    setSyncStatus(String(e.message).indexOf("401") > -1 ? "Token 无效或已过期" : "同步失败（网络或 Token）", "err");
+  }
+  syncBusy = false;
+  if(syncQueued){ syncQueued = false; doSync(true); }
+}
+
+function scheduleSync(){
+  if(!sync.token) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(()=>doSync(true), 1500);
+}
+
+function initSync(){
+  const modal = document.getElementById("syncModal");
+  document.getElementById("syncBtn").addEventListener("click", ()=>{
+    document.getElementById("tokenInput").value = sync.token || "";
+    modal.classList.add("open");
+  });
+  document.getElementById("closeModalBtn").addEventListener("click", ()=>modal.classList.remove("open"));
+  modal.addEventListener("click", (e)=>{ if(e.target === modal) modal.classList.remove("open"); });
+  document.getElementById("saveTokenBtn").addEventListener("click", ()=>{
+    const t = document.getElementById("tokenInput").value.trim();
+    if(!t){ alert("请先粘贴 Token"); return; }
+    sync.token = t; sync.gistId = ""; saveSyncCfg();
+    modal.classList.remove("open");
+    doSync(true);
+  });
+  document.getElementById("disconnectBtn").addEventListener("click", ()=>{
+    sync = {token:"", gistId:""}; saveSyncCfg();
+    setSyncStatus("未开启云同步");
+    modal.classList.remove("open");
+  });
+  if(sync.token){ doSync(false); }
+  document.addEventListener("visibilitychange", ()=>{
+    if(document.visibilityState === "visible" && sync.token) doSync(false);
+  });
+  window.addEventListener("pagehide", ()=>{
+    if(syncTimer && sync.token && sync.gistId){
+      clearTimeout(syncTimer);
+      fetch("https://api.github.com/gists/" + sync.gistId, {
+        method: "PATCH", keepalive: true,
+        headers: {"Authorization": "Bearer " + sync.token, "Accept": "application/vnd.github+json"},
+        body: JSON.stringify({files: {[GIST_FILENAME]: {content: JSON.stringify({chapters: state.chapters, daily: state.daily})}}})
+      });
+    }
+  });
+}
+
+// ---------- Init ----------
+function renderAll(){
+  renderStats();
+  renderSubjectNav();
+  renderChapters();
+  renderDaily();
+}
+renderAll();
+initSync();
+</script>
+</body>
+</html>
